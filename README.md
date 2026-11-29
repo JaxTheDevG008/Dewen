@@ -1,4 +1,4 @@
-# Dewen <br> <sub style="font-size: 0.5em; font-weight: normal;">A subscription-free and local-first take on productivity software</sub>
+# Dewen <br> <sub style="font-size: 0.5em; font-weight: normal;">Productivity, on your <span style="font-weight: bold; color: #0095FF;">own</span> terms</sub>
 
 <p align="left">
   <img src="https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
@@ -20,7 +20,7 @@
 ## Purpose
 Most task and project management websites these days force a subscription on you, obligate you to use AI, and use your data to train models without your consent. 
 
-To master full-stack development, native browser APIs, and client-side database management, I built my own solution from scratch. Dewen is completely stripped of these modern issues while delivering a clean interface, local-first privacy, and useful productivity tools.
+To master full-stack development, native browser APIs, and client-side database management, while further contributing to the local first ecosystem, I built my own solution from scratch. Dewen is completely stripped of these modern issues while delivering a clean interface, local-first privacy, and useful productivity tools.
 
 ---
 ## Materials
