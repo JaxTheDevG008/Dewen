@@ -1885,7 +1885,7 @@ button:hover {
   color: var(--text-color);
   text-align: left;
   width: 24em;
-  height: 8em;
+  height: 10em;
   background-color: var(--work-areas-bg-color);
   border: 1px solid var(--bd-color);
   border-radius: 16px;
@@ -1901,7 +1901,7 @@ button:hover {
   color: var(--text-color);
   text-align: left;
   width: 24em;
-  height: 8em;
+  height: 10em;
   background-color: var(--work-areas-bg-color);
   border: 1px solid var(--bd-color);
   border-radius: 16px;
@@ -2035,6 +2035,18 @@ button:hover {
 .section2 {
   display: flex;
   flex-direction: row;
+  gap: 20px;
+}
+
+.notesAndActivityColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.calendarAndProjectsColumn {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
 }
 
@@ -2498,7 +2510,8 @@ input:focus {
   transition: 0.2s ease;
 }
 
-.noTasksYetAlert {
+.noTasksYetAlert,
+.noProjectsYetAlert {
   order: 1;
   display: flex;
   flex-direction: column;
@@ -2519,9 +2532,23 @@ input:focus {
   position: relative;
 }
 
+.noProjectsYetIcon {
+  width: 6em;
+  opacity: 0.7;
+  transition: 0.2s ease;
+  position: relative;
+}
+
 .noTasksYet {
   position: relative;
   bottom: 57px;
+  font-family: "Inter";
+  color: rgb(197, 197, 197);
+}
+
+.noProjectsYet {
+  position: relative;
+  bottom: 30px;
   font-family: "Inter";
   color: rgb(197, 197, 197);
 }
@@ -2530,6 +2557,17 @@ input:focus {
   font-size: 12px;
   position: relative;
   bottom: 72px;
+  color: rgb(197, 197, 197);
+  width: 100%;
+  margin: 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.tinyProjectsTip {
+  font-size: 12px;
+  position: relative;
+  bottom: 45px;
   color: rgb(197, 197, 197);
   width: 100%;
   margin: 0;
@@ -2759,6 +2797,7 @@ input:focus {
 }
 
 .mainTask:hover {
+  cursor: pointer;
   background-color: var(--task-hover-bg-color);
 }
 
@@ -2931,62 +2970,16 @@ input:focus {
   pointer-events: auto;
 }
 
-.editOption {
-  display: flex;
-  opacity: 1;
-  align-items: center;
+.taskOption {
+  padding: 5px 10px;
+  border-radius: 8px;
   color: var(--text-color);
-  padding: 8px 12px;
+  font-size: 14px;
 }
 
-.addSubtaskOption {
-  display: flex;
-  opacity: 1;
-  align-items: center;
-  color: var(--text-color);
-  padding: 8px 12px;
-}
-
-.subtaskList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  position: relative;
-  width: 100%;
-  height: fit-content;
-  list-style-type: none;
-  margin: 0px;
-  padding: 0px;
-  font-size: 0.8rem;
-  order: 1;
-}
-
-.subtask {
-  display: flex;
-  flex-direction: row;
-  position: relative;
-  align-items: flex-start;
-  gap: 10px;
-  border: none;
-  border-radius: 20px;
-  padding: 15px;
-  background-color: var(--task-bg-color);
-  backdrop-filter: blur(5px);
-  color: var(--text-color);
-  overflow: visible;
-  z-index: auto;
-}
-
-.subtask:hover {
-  background-color: var(--task-hover-bg-color);
-}
-
-.deleteOption {
-  display: flex;
-  opacity: 1;
-  align-items: center;
-  color: red;
-  padding: 8px 12px;
+.taskOption:hover {
+  background-color: var(--task-options-btn-hover-bg-color);
+  cursor: pointer;
 }
 
 .taskOptions div:hover {
@@ -4009,6 +4002,423 @@ input:focus {
 
 .fc-daygrid-event-harness {
   overflow: visible !important;
+}
+
+.projects {
+  position: relative;
+  padding: 20px;
+  width: 51em;
+  height: 21.1em;
+  border: none;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: auto;
+  border: 1px solid var(--bd-color);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--work-areas-bg-color);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  left: 0px;
+  right: 0px;
+  margin-inline: auto;
+}
+
+.projectsHeader {
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0px;
+  z-index: 1;
+  width: 100%;
+  height: 75px;
+  align-self: flex-start;
+}
+
+.projectsName {
+  position: relative;
+  bottom: 5px;
+  font-size: 1.2rem;
+}
+
+.addBtn3 {
+  position: relative;
+  background-color: var(--btn-bg-color);
+  color: var(--text-color);
+  font-weight: 600;
+  width: 55px;
+  height: 35px;
+  border: 1px solid var(--bd-color);
+  border-radius: 12px;
+  top: 22px;
+}
+
+.addBtn3:hover {
+  background-color: var(--btn-hover-bg-color);
+  cursor: pointer;
+}
+
+.projectsLineSplit {
+  position: relative;
+  background-color: var(--bd-color);
+  border: none;
+  border-top: 1px solid var(--bd-color);
+  height: 0px;
+  bottom: 30px;
+  width: 100%;
+}
+
+.projectCreationDiv {
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  position: absolute;
+  box-sizing: border-box;
+  width: min(40em, calc(100% - 24px));
+  border: 1px solid var(--bd-color);
+  border-radius: 16px;
+  padding: 16px;
+  background-color: rgb(250, 250, 250);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  z-index: 2;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 10px;
+}
+
+[data-theme="dark"] .projectCreationDiv {
+  background-color: rgb(57, 57, 67);
+}
+
+.actualProjectCreation {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+  order: 0;
+  width: 100%;
+  gap: 10px;
+}
+
+.projectAttrCreation {
+  display: flex;
+  flex-direction: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  order: 0;
+  width: 100%;
+  gap: 10px;
+  border-radius: 20px;
+}
+
+.projectInput {
+  width: 33em;
+  border: none;
+  margin-left: 0px;
+  color: var(--text-color);
+}
+
+.projectDescriptionInput {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  margin: 0px;
+  padding: 10px 12px;
+  border: 1px solid var(--bd-color);
+  background-color: var(--work-areas-bg-color);
+  color: var(--text-color);
+  border-radius: 10px;
+  font-family: "Inter";
+}
+
+.projectPrioritySelector {
+  width: 100%;
+  height: 35px;
+  border: none;
+  border-radius: 12px;
+  padding: 1px 15px;
+  padding-right: 5px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.projectStatusSelector {
+  width: 100%;
+  height: 35px;
+  border: none;
+  border-radius: 12px;
+  padding: 1px 15px;
+  padding-right: 5px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.projectStartDateInput {
+  width: 100%;
+  height: 35px;
+  border: none;
+  border-radius: 12px;
+  padding: 1px 15px;
+  padding-right: 5px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.projectDeadlineInput {
+  width: 100%;
+  height: 35px;
+  border: none;
+  border-radius: 12px;
+  padding: 1px 15px;
+  padding-right: 5px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.cancelAndAddProjectButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.cancelProjectCreationBtn {
+  position: relative;
+  background-color: var(--btn-bg-color);
+  color: var(--text-color);
+  font-weight: 600;
+  padding: 10px 15px;
+  border: 1px solid var(--bd-color);
+  border-radius: 12px;
+}
+
+.addProjectBtn {
+  position: relative;
+  background-color: var(--btn-bg-color);
+  color: var(--text-color);
+  font-weight: 600;
+  padding: 10px 15px;
+  border: 1px solid var(--bd-color);
+  border-radius: 12px;
+}
+
+.projectsList {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.listProject {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-color);
+  font-size: 20px;
+  width: 100%;
+}
+
+.mainProject {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: flex-start;
+  gap: 10px;
+  width: 96%;
+  min-height: 4em;
+  border: 3px solid var(--bd-color);
+  border-radius: 20px;
+  padding: 15px;
+  backdrop-filter: blur(5px);
+  color: var(--text-color);
+  font-size: 0.875rem;
+  overflow: visible;
+  z-index: auto;
+}
+
+.mainProject:hover {
+  cursor: pointer;
+  background-color: var(--task-hover-bg-color);
+}
+
+.projectHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.projectOptionsBtnDiv {
+  display: flex;
+  position: relative;
+}
+
+.projectOptionsBtn {
+  text-align: center;
+  padding: 10px;
+  background-color: var(--task-options-btn-bg-color);
+  border: none;
+  border-radius: 120px;
+  position: relative;
+  opacity: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.projectOptionsBtn.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.projectOptionsBtn:hover {
+  background-color: var(--task-options-btn-hover-bg-color);
+  cursor: pointer;
+}
+
+.projectOptionsBtnIcon {
+  width: 18px;
+  filter: brightness(0);
+  opacity: 0.7;
+  transition: 0.2s ease;
+}
+
+[data-theme="dark"] .projectOptionsBtnIcon {
+  filter: brightness(0) invert(1);
+  opacity: 0.7;
+  transition: 0.2s ease;
+}
+
+.projectOptions {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--work-areas-bg-color);
+  border: 1px solid var(--bd-color);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: all 0.18s ease;
+  z-index: 9999;
+  width: fit-content;
+  height: fit-content;
+  overflow: hidden;
+}
+
+.projectOptions.show {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.projectOption {
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: var(--text-color);
+  font-size: 14px;
+}
+
+.projectOption:hover {
+  background-color: var(--task-options-btn-hover-bg-color);
+  cursor: pointer;
+}
+
+.projectTitle {
+  position: relative;
+  text-align: left;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
+  margin-bottom: 0px;
+}
+
+.projectDescription {
+  position: relative;
+  text-align: left;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
+  background-color: rgb(250,250,250);
+  border-radius: 10px;
+  margin-top: 0px;
+}
+
+[data-theme="dark"] .projectDescription {
+  background-color: rgb(57, 57, 67);
+}
+
+.projectAttributes {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.projectAttributes > * {
+  border-right: 2px solid var(--task-attribute-separator-color);
+  padding-right: 10px;
+}
+
+.projectAttributes > *:last-child {
+  border-right: none;
+  padding-right: 0px;
+}
+
+.projectPrioritySpan {
+  position: relative;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
+  font-weight: bold;
+}
+
+.projectStatusSpan {
+  position: relative;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
+}
+
+.projectStartDateSpan {
+  position: relative;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
+}
+
+.projectDeadlineSpan {
+  position: relative;
+  padding: 5px 10px;
+  color: var(--text-color);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-width: 0px;
 }
 
 @keyframes pulseUrgency {

@@ -1025,113 +1025,283 @@
         </div>
 
         <div class="section2" data-i18n="section2">
-          <div class="notesAndActivityDiv" data-i18n="notesandactivitydiv">
-            <!-- Quick Notes -->
-            <section class="notes" data-i18n="notes">
-              <div class="notesHeader" data-i18n="notesheader">
-                <h1 class="notesName" data-i18n="notesname">Quick Notes</h1>
-                <div class="options" data-i18n="options.2">
-                  <button class="addBtn2 accentItem" data-i18n="addbtn2">
+          <div
+            class="notesAndActivityColumn"
+            data-i18n="notesandactivitycolumn"
+          >
+            <div class="notesAndActivityDiv" data-i18n="notesandactivitydiv">
+              <!-- Quick Notes -->
+              <section class="notes" data-i18n="notes">
+                <div class="notesHeader" data-i18n="notesheader">
+                  <h1 class="notesName" data-i18n="notesname">Quick Notes</h1>
+                  <div class="options" data-i18n="options.2">
+                    <button class="addBtn2 accentItem" data-i18n="addbtn2">
+                      Add
+                    </button>
+                  </div>
+                </div>
+
+                <hr class="notesLineSplit" data-i18n="noteslinesplit" />
+
+                <div class="noNotesYetAlert" data-i18n="nonotesyetalert">
+                  <img
+                    src="/images/No-Notes-Yet-Icon.png"
+                    class="noNotesYetIcon"
+                    data-i18n="nonotesyeticon"
+                  />
+                  <h2 class="noNotesYet" data-i18n="nonotesyet">
+                    No notes yet
+                  </h2>
+                  <p class="tinyNotesTip" data-i18n="tinynotestip">
+                    Add a note to get started.
+                  </p>
+                </div>
+
+                <div class="noteCreationDiv" data-i18n="notecreationdiv">
+                  <textarea
+                    class="noteInput"
+                    placeholder="Write something..."
+                    minlength="1"
+                    maxlength="500"
+                    data-i18n="noteinput"
+                  ></textarea>
+                  <div class="noteColorOptions" data-i18n="notecoloroptions">
+                    <button
+                      class="defaultColor"
+                      data-color="var(--work-areas-bg-color)"
+                      data-i18n="defaultcolor"
+                    ></button>
+                    <button
+                      class="yellowColor"
+                      data-color="rgb(255, 213, 0)"
+                      data-i18n="yellowcolor"
+                    ></button>
+                    <button
+                      class="orangeColor"
+                      data-color="rgb(255, 136, 0)"
+                      data-i18n="orangecolor"
+                    ></button>
+                    <button
+                      class="greenColor"
+                      data-color="rgb(0, 163, 111)"
+                      data-i18n="greencolor"
+                    ></button>
+                    <button
+                      class="blueColor"
+                      data-color="rgb(0, 149, 255)"
+                      data-i18n="bluecolor"
+                    ></button>
+                    <button
+                      class="purpleColor"
+                      data-color="rgb(134, 0, 212)"
+                      data-i18n="purplecolor"
+                    ></button>
+                  </div>
+                  <div
+                    class="cancelAndAddNoteButtons"
+                    data-i18n="cancelandaddnotebuttons"
+                  >
+                    <button
+                      class="cancelNoteCreationBtn accentItem"
+                      data-i18n="cancelnotecreationbtn"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      class="addNoteBtn accentItem"
+                      data-i18n="addnotebtn"
+                    >
+                      Add Note
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mainNotesContent" data-i18n="mainnotescontent">
+                  <ul class="notesList" data-i18n="noteslist">
+                    <!-- Notes items will dynamically show up here -->
+                  </ul>
+                </div>
+              </section>
+
+              <!-- Activity Feed -->
+              <section class="activity" data-i18n="activity">
+                <h1 class="activityName" data-i18n="activityname">Activity</h1>
+
+                <hr class="activityLineSplit" data-i18n="activitylinesplit" />
+
+                <div
+                  class="mainActivityContent"
+                  data-i18n="mainactivitycontent"
+                >
+                  <ul class="activityList" data-i18n="activitylist">
+                    <!-- Activity items will dynamically show up here -->
+                  </ul>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div
+            class="calendarAndProjectsColumn"
+            data-i18n="calendarandprojectscolumn"
+          >
+            <!-- Calendar -->
+            <section class="calendar" data-i18n="calendar">
+              <div id="calendar" data-i18n="calendar.2"></div>
+            </section>
+
+            <section class="projects" data-i18n="projects">
+              <div class="projectsHeader" data-i18n="projectsheader">
+                <h1 class="projectsName" data-i18n="projectsname">Projects</h1>
+                <div class="options" data-i18n="options.3">
+                  <button class="addBtn3 accentItem" data-i18n="addbtn3">
                     Add
                   </button>
                 </div>
               </div>
 
-              <hr class="notesLineSplit" data-i18n="noteslinesplit" />
+              <hr class="projectsLineSplit" data-i18n="projectslinesplit" />
 
-              <div class="noNotesYetAlert" data-i18n="nonotesyetalert">
+              <div class="noProjectsYetAlert" data-i18n="noprojectsyetalert">
                 <img
-                  src="/images/No-Notes-Yet-Icon.png"
-                  class="noNotesYetIcon"
-                  data-i18n="nonotesyeticon"
+                  src="/images/No-Projects-Yet-Icon.png"
+                  class="noProjectsYetIcon"
+                  data-i18n="noprojectsyeticon"
                 />
-                <h2 class="noNotesYet" data-i18n="nonotesyet">No notes yet</h2>
-                <p class="tinyNotesTip" data-i18n="tinynotestip">
-                  Add a note to get started.
+                <h2 class="noProjectsYet" data-i18n="noprojectsyet">
+                  No projects yet
+                </h2>
+                <p class="tinyProjectsTip" data-i18n="tinyprojectstip">
+                  Add a project to get started.
                 </p>
               </div>
 
-              <div class="noteCreationDiv" data-i18n="notecreationdiv">
-                <textarea
-                  class="noteInput"
-                  placeholder="Write something..."
-                  minlength="1"
-                  maxlength="500"
-                  data-i18n="noteinput"
-                ></textarea>
-                <div class="noteColorOptions" data-i18n="notecoloroptions">
-                  <button
-                    class="defaultColor"
-                    data-color="var(--work-areas-bg-color)"
-                    data-i18n="defaultcolor"
-                  ></button>
-                  <button
-                    class="yellowColor"
-                    data-color="rgb(255, 213, 0)"
-                    data-i18n="yellowcolor"
-                  ></button>
-                  <button
-                    class="orangeColor"
-                    data-color="rgb(255, 136, 0)"
-                    data-i18n="orangecolor"
-                  ></button>
-                  <button
-                    class="greenColor"
-                    data-color="rgb(0, 163, 111)"
-                    data-i18n="greencolor"
-                  ></button>
-                  <button
-                    class="blueColor"
-                    data-color="rgb(0, 149, 255)"
-                    data-i18n="bluecolor"
-                  ></button>
-                  <button
-                    class="purpleColor"
-                    data-color="rgb(134, 0, 212)"
-                    data-i18n="purplecolor"
-                  ></button>
+              <div class="projectCreationDiv" data-i18n="projectcreationdiv">
+                <div class="actualProjectCreation" data-i18n="actualprojectcreation">
+                  <input
+                    class="projectInput accentItem"
+                    type="text"
+                    placeholder="Enter a project name..."
+                    required
+                    data-i18n="projectinput"
+                  />
+
+                  <textarea
+                    class="projectDescriptionInput accentItem"
+                    placeholder="Enter a project description..."
+                    data-i18n="projectdescriptioninput"
+                  ></textarea>
                 </div>
                 <div
-                  class="cancelAndAddNoteButtons"
-                  data-i18n="cancelandaddnotebuttons"
+                  class="projectAttrCreation"
+                  data-i18n="projectattrcreation"
+                >
+                  <select
+                    class="projectPrioritySelector accentItem"
+                    data-i18n="projectpriorityselector"
+                  >
+                    <option
+                      class="noPriorityOption"
+                      value="None"
+                      data-i18n="nopriorityoption.2"
+                    >
+                      None
+                    </option>
+                    <option
+                      class="lowPriorityOption"
+                      value="Low"
+                      data-i18n="lowpriorityoption.2"
+                    >
+                      Low
+                    </option>
+                    <option
+                      class="mediumPriorityOption"
+                      value="Medium"
+                      data-i18n="mediumpriorityoption.2"
+                    >
+                      Medium
+                    </option>
+                    <option
+                      class="highPriorityOption"
+                      value="High"
+                      data-i18n="highpriorityoption.2"
+                    >
+                      High
+                    </option>
+                  </select>
+
+                  <select
+                    class="projectStatusSelector accentItem"
+                    data-i18n="projectstatusselector"
+                  >
+                    <option
+                      class="notStartedStatus"
+                      value="Not Started"
+                      data-i18n="notstartedstatus"
+                    >
+                      Not Started
+                    </option>
+                    <option
+                      class="inProgressStatus"
+                      value="In Progress"
+                      data-i18n="inprogressstatus.2"
+                    >
+                      In Progress
+                    </option>
+                    <option
+                      class="completedStatus"
+                      value="Completed"
+                      data-i18n="completedstatus"
+                    >
+                      Completed
+                    </option>
+                    <option
+                      class="archivedStatus"
+                      value="Archived"
+                      data-i18n="archivedstatus"
+                    >
+                      Archived
+                    </option>
+                  </select>
+
+                  <input
+                    class="projectStartDateInput accentItem"
+                    type="date"
+                    data-i18n="projectstartdateinput"
+                  />
+
+                  <input
+                    class="projectDeadlineInput accentItem"
+                    type="date"
+                    data-i18n="projectdeadlineinput"
+                  />
+                </div>
+                <div
+                  class="cancelAndAddProjectButtons"
+                  data-i18n="cancelandaddprojectbuttons"
                 >
                   <button
-                    class="cancelNoteCreationBtn accentItem"
-                    data-i18n="cancelnotecreationbtn"
+                    class="cancelProjectCreationBtn accentItem"
+                    data-i18n="cancelprojectcreationbtn"
                   >
                     Cancel
                   </button>
-                  <button class="addNoteBtn accentItem" data-i18n="addnotebtn">
-                    Add Note
+                  <button
+                    class="addProjectBtn accentItem"
+                    data-i18n="addprojectbtn"
+                  >
+                    Add Project
                   </button>
                 </div>
               </div>
 
-              <div class="mainNotesContent" data-i18n="mainnotescontent">
-                <ul class="notesList" data-i18n="noteslist">
-                  <!-- Notes items will dynamically show up here -->
-                </ul>
-              </div>
-            </section>
-
-            <!-- Activity Feed -->
-            <section class="activity" data-i18n="activity">
-              <h1 class="activityName" data-i18n="activityname">Activity</h1>
-
-              <hr class="activityLineSplit" data-i18n="activitylinesplit" />
-
-              <div class="mainActivityContent" data-i18n="mainactivitycontent">
-                <ul class="activityList" data-i18n="activitylist">
-                  <!-- Activity items will dynamically show up here -->
+              <div class="mainProjectsContent" data-i18n="mainprojectscontent">
+                <ul class="projectsList" data-i18n="projectslist">
+                  <!-- Projects items will dynamically show up here -->
                 </ul>
               </div>
             </section>
           </div>
-
-          <!-- Calendar -->
-          <section class="calendar" data-i18n="calendar">
-            <div id="calendar" data-i18n="calendar.2"></div>
-          </section>
         </div>
       </div>
     </div>

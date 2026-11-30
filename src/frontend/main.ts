@@ -2002,6 +2002,29 @@ const cancelNoteCreationBtn = getElement<HTMLButtonElement>(
 );
 const addNoteBtn = getElement<HTMLButtonElement>(".addNoteBtn");
 const activityList = getElement<HTMLUListElement>(".activityList");
+const projectsDiv = getElement<HTMLDivElement>(".projects");
+const projectsList = getElement<HTMLUListElement>(".projectsList");
+const noProjectsYetAlert = getElement<HTMLDivElement>(".noProjectsYetAlert");
+const addProjectBtn = getElement<HTMLButtonElement>(".addBtn3");
+const projectCreationDiv = getElement<HTMLDivElement>(".projectCreationDiv");
+const projectNameInput = getElement<HTMLInputElement>(".projectInput");
+const projectDescriptionInput = getElement<HTMLTextAreaElement>(
+  ".projectDescriptionInput",
+);
+const projectStatusSelector = getElement<HTMLSelectElement>(
+  ".projectStatusSelector",
+);
+const projectPrioritySelector = getElement<HTMLSelectElement>(
+  ".projectPrioritySelector",
+);
+const projectStartDateInput = getElement<HTMLInputElement>(".projectStartDateInput");
+const projectDueDateInput = getElement<HTMLInputElement>(
+  ".projectDeadlineInput",
+);
+const cancelProjectCreationBtn = getElement<HTMLButtonElement>(
+  ".cancelProjectCreationBtn",
+);
+const addProjectBtn2 = getElement<HTMLButtonElement>(".addProjectBtn");
 /** const calendarSection = getElement<HTMLDivElement>(".calendar");
 const settingsContent = getElement<HTMLDivElement>(".settingsContent");
 const settingsNavigator = getElement<HTMLDivElement>(".settingsNavigator"); */
@@ -2040,10 +2063,12 @@ function safeParse(key: string): any[] {
 
 let tasks: any[] = [];
 let allNotes: any[] = [];
+let projects: Project[] = [];
 let editingNoteColor: string | null = null;
 let activityLog: any[] = [];
 let calendar: Calendar | null = null;
 let editingTaskId: string | null = null;
+let editingProjectId: string | null = null;
 let isEditing: boolean = false;
 let currentParentTaskId: string | null = null;
 let currentTaskSort = "dueDate";
@@ -2071,6 +2096,7 @@ interface Task {
   recurrence: Recurrence;
   lastCompleted: string | null;
   blockedBy: string | null;
+  projectId: string | null;
 }
 
 interface Note {
@@ -2078,12 +2104,20 @@ interface Note {
   text: string;
   color: string;
   createdAt: number;
+  projectId: string | null;
 }
 
+type ProjectStatus = "Not Started" | "In Progress" | "Completed" | "Archived";
 interface Project {
   id: string;
   name: string;
+  description: string;
+  status: ProjectStatus;
+  priority: Priority;
   createdAt: number;
+  updatedAt: number;
+  startDate: string | null;
+  dueDate: string | null;
 }
 
 interface Activity {
@@ -2336,9 +2370,7 @@ async function createTaskElement(task: Task): Promise<HTMLLIElement | null> {
   taskDateAndTime.appendChild(taskDateImg);
   taskDateAndTime.appendChild(taskDateAndTimeSpan);
 
-  if (taskDate || taskTime) {
-    taskAttributes.appendChild(taskDateAndTime);
-  }
+  if (taskDate || taskTime) taskAttributes.appendChild(taskDateAndTime);
 
   taskAttributes.appendChild(taskStatusSpan);
   if (recurrenceText) taskAttributes.appendChild(taskRecurrenceSpan);
@@ -3320,6 +3352,15 @@ function createTask(taskData: Partial<Task>) {
 }
 
 async function addTask() {
+  const taskTitle = taskInput?.value.trim();
+  if (!taskTitle) {
+    taskInput?.setCustomValidity("Task title is required.");
+    taskInput?.focus();
+    taskInput?.reportValidity();
+    return;
+  }
+  taskInput?.setCustomValidity("");
+  
   const task = createTask({
     title: taskInput?.value,
     priority: taskPrioritySelector?.value as Priority,
@@ -3360,6 +3401,16 @@ async function addTask() {
 }
 
 function addNote() {
+  const noteText = noteInput?.value.trim();
+
+  if (!noteText) {
+    noteInput?.setCustomValidity("Note text is required.");
+    noteInput?.focus();
+    noteInput?.reportValidity();
+    return;
+  }
+  noteInput?.setCustomValidity("");
+
   const note = {
     id: crypto.randomUUID(),
     text: noteInput?.value.trim(),
@@ -3399,6 +3450,16 @@ async function saveNotes() {
     console.log("Notes saved to IndexedDB!");
   } catch (error) {
     console.error("Error saving notes to IndexedDB.", error);
+  }
+}
+
+async function saveProjects() {
+  try {
+    await db.projects.clear();
+    await db.projects.bulkAdd(projects);
+    console.log("Projects saved to IndexedDB!");
+  } catch (error) {
+    console.error("Error saving projects to IndexedDB.", error);
   }
 }
 
@@ -3571,7 +3632,53 @@ function openEditNoteUI(note: Note) {
   document.body.appendChild(noteEditDiv);
 }
 
-let selectedIndex = -1;
+function openEditProjectUI(projectId: string | null) {
+  editingProjectId = String(projectId);
+  isEditing = true;
+
+  projectNameInput?.blur();
+
+  if (projectNameInput) projectNameInput.value = "";
+  projectNameInput?.focus();
+  if (projectDescriptionInput) projectDescriptionInput.value = "";
+  if (projectPrioritySelector) projectPrioritySelector.value = "None";
+  if (projectStartDateInput) projectStartDateInput.value = "";
+  if (projectDueDateInput) projectDueDateInput.value = "";
+  if (projectStatusSelector) projectStatusSelector.value = "To Do";
+
+  const project = projects.find((p) => String(p.id) === editingProjectId);
+
+  if (!project) return;
+
+  const projectOptions = document.getElementById("projectOptions");
+  if (projectOptions) projectOptions.classList.remove("show");
+
+  if (projectCreationDiv) document.body.appendChild(projectCreationDiv);
+
+  if (!projectCreationDiv) return;
+  projectCreationDiv.style.display = "flex";
+  projectCreationDiv.style.position = "fixed";
+  projectCreationDiv.style.zIndex = "9999";
+  projectCreationDiv.style.top = "50%";
+  projectCreationDiv.style.left = "50%";
+  projectCreationDiv.style.transform = "translate(-50%, -50%)";
+
+  if (addProjectBtn) {
+    addProjectBtn.textContent = "Save Project";
+    addProjectBtn.style.padding = "0px 8px";
+  }
+
+  showOverlay();
+
+  if (project) {
+    if (projectNameInput) projectNameInput.value = project.name;
+    if (projectDescriptionInput) projectDescriptionInput.value = project.description;
+    if (projectPrioritySelector)
+      projectPrioritySelector.value = project.priority || "None";
+    if (projectStartDateInput) projectStartDateInput.value = project.startDate || "";
+    if (projectDueDateInput) projectDueDateInput.value = project.dueDate || "";
+  }
+}
 
 function updateHighlightedResult(searchResults: NodeListOf<HTMLElement>) {
   searchResults.forEach((item, index) => {
@@ -3588,6 +3695,8 @@ function updateHighlightedResult(searchResults: NodeListOf<HTMLElement>) {
     });
   }
 }
+
+let selectedIndex = -1;
 
 const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 const modifierKey = isMac ? "⌘K" : "Ctrl+K";
@@ -5026,6 +5135,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
     tasks = safeParse("tasks");
     allNotes = safeParse("notes");
+    projects = safeParse("projects");
     activityLog = safeParse("activityLog");
   }
 
@@ -5039,6 +5149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (noteInput) noteInput.value = "";
 
   renderTasks(currentTaskSort);
+  renderProjects();
   renderWhatToFocusOn();
   renderUpcomingTasks();
   renderStaleTasks();
@@ -5157,6 +5268,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 async function loadSavedItems() {
   const savedTasks = await db.tasks.toArray();
   const savedNotes = await db.notes.toArray();
+  const savedProjects = await db.projects.toArray();
   const savedActivities = await db.activity.toArray();
 
   if (savedTasks.length > 0) {
@@ -5176,6 +5288,16 @@ async function loadSavedItems() {
     if (legacyNotes.length > 0) {
       await db.notes.bulkAdd(legacyNotes);
       allNotes = legacyNotes;
+    }
+  }
+
+  if (savedProjects.length > 0) {
+    projects = savedProjects;
+  } else {
+    const legacyProjects = safeParse("projects");
+    if (legacyProjects.length > 0) {
+      await db.projects.bulkAdd(legacyProjects);
+      projects = legacyProjects;
     }
   }
 
@@ -5578,6 +5700,7 @@ loadSampleWorkspaceBtn?.addEventListener("click", async () => {
       recurrence: "none",
       lastCompleted: null,
       blockedBy: null,
+      projectId: null,
     },
     {
       id: (now + 2).toString(),
@@ -5592,6 +5715,7 @@ loadSampleWorkspaceBtn?.addEventListener("click", async () => {
       recurrence: "none",
       lastCompleted: null,
       blockedBy: null,
+      projectId: null,
     },
     {
       id: (now + 3).toString(),
@@ -5606,6 +5730,7 @@ loadSampleWorkspaceBtn?.addEventListener("click", async () => {
       recurrence: "weekly",
       lastCompleted: null,
       blockedBy: null,
+      projectId: null,
     },
   ];
 
@@ -5614,6 +5739,7 @@ loadSampleWorkspaceBtn?.addEventListener("click", async () => {
     text: "This is a quick note to remind you of something important.",
     color: "rgb(255, 136, 0)",
     createdAt: now,
+    projectId: null,
   };
 
   tasks = sampleTasks;
@@ -5697,6 +5823,14 @@ function showNoNotesYet() {
     noNotesYetAlert.style.display = "inline";
   } else {
     if (noNotesYetAlert) noNotesYetAlert.style.display = "none";
+  }
+}
+
+function showNoProjectsYet() {
+  if (projectsList?.children.length === 0 && noProjectsYetAlert) {
+    noProjectsYetAlert.style.display = "inline";
+  } else {
+    if (noProjectsYetAlert) noProjectsYetAlert.style.display = "none";
   }
 }
 
@@ -5965,6 +6099,7 @@ function getActivityIcon(type: string) {
     note: "/images/Note-Icon.png",
     focus: "/images/Clock.png",
     delete: "/images/Delete-Icon.png",
+    project: "/images/No-Projects-Yet-Icon.png",
   };
   const normalizedActivityType = type?.toLowerCase().trim();
   if (normalizedActivityType && normalizedActivityType in activityIcons)
@@ -6522,17 +6657,254 @@ expandMiniAnalyticsBtn?.addEventListener("click", () => {
   expandMiniAnalyticsIcon.style.rotate = isExpanded ? "-90deg" : "90deg";
 });
 
-function getTasksAsData() {
-  const items = tasks;
-  return items.map((task) => ({
-    title: task.title,
-    dueDate: task.dueDate || null,
-    dueTime: task.dueTime || null,
-    priority: task.priority || null,
-    status: task.status || null,
-    done: task.completed || false,
-  }));
+function createProjectElement(project: Project): HTMLLIElement {
+  if (noProjectsYetAlert) noProjectsYetAlert.style.display = "none";
+
+  const projectId = project.id;
+
+  const projectName = project.name || "Untitled Project";
+  const projectDesc = project.description || "No description";
+  const projectPriority = project.priority || "None";
+  const projectStatus = project.status || "Not Started";
+
+  const projectHeader = document.createElement("div");
+  projectHeader.className = "projectHeader";
+
+  const projectOptionsBtnDiv = document.createElement("div");
+  projectOptionsBtnDiv.className = "projectOptionsBtnDiv";
+
+  const projectOptionsBtn = document.createElement("button");
+  projectOptionsBtn.className = "projectOptionsBtn";
+  projectOptionsBtn.innerHTML = `<img class="projectOptionsBtnIcon" src="/images/Task-Options-Icon.png" alt="Project Options Icon">`;
+
+  const projectOptions = document.createElement("div");
+  projectOptions.className = "projectOptions";
+
+  const editOption = document.createElement("div");
+  editOption.className = "projectOption";
+  editOption.textContent = "Edit";
+
+  const deleteOption = document.createElement("div");
+  deleteOption.className = "projectOption";
+  deleteOption.textContent = "Delete";
+  deleteOption.style.color = "red";
+
+  projectOptions.append(editOption, deleteOption);
+
+  const listProject = document.createElement("li");
+  listProject.className = "listProject";
+  listProject.id = `project-${project.id}`;
+  listProject.dataset.priority = project.priority;
+  listProject.dataset.status = project.status;
+  if (project.dueDate) listProject.dataset.dueDate = project.dueDate;
+
+  const mainProject = document.createElement("div");
+  mainProject.className = "mainProject";
+  mainProject.addEventListener("mouseenter", () => {
+    const projectOptionsBtn = mainProject.querySelector(".projectOptionsBtn");
+    if (!projectOptionsBtn) return;
+
+    projectOptionsBtn.classList.add("show");
+  });
+
+  mainProject.addEventListener("mouseleave", () => {
+    const projectOptionsBtn = mainProject.querySelector(".projectOptionsBtn");
+    if (!projectOptionsBtn) return;
+
+    projectOptionsBtn.classList.remove("show");
+  });
+
+  const projectTitle = document.createElement("h3");
+  projectTitle.className = "projectTitle";
+  projectTitle.textContent = projectName;
+
+  const projectDescription = document.createElement("p");
+  projectDescription.className = "projectDescription";
+  projectDescription.textContent = projectDesc;
+
+  const projectAttributes = document.createElement("div");
+  projectAttributes.className = "projectAttributes";
+
+  const projectPrioritySpan = document.createElement("span");
+  projectPrioritySpan.className = "projectPriority";
+  projectPrioritySpan.textContent = projectPriority;
+  if (projectPriority === "High") {
+    projectPrioritySpan.style.color = "#ff4c4c";
+  } else if (projectPriority === "Medium") {
+    projectPrioritySpan.style.color = "#ff9900";
+  } else if (projectPriority === "Low") {
+    projectPrioritySpan.style.color = "#67a98e";
+  } else {
+    projectPrioritySpan.style.color = "none";
+  }
+
+  const projectStatusSpan = document.createElement("span");
+  projectStatusSpan.className = "projectStatus";
+  projectStatusSpan.textContent = projectStatus;
+
+  projectAttributes.append(projectPrioritySpan, projectStatusSpan);
+
+  if (project.startDate) {
+    const projectStartDateSpan = document.createElement("span");
+    projectStartDateSpan.className = "projectStartDate";
+    const date = new Date(`${project.startDate}T00:00:00`);
+    projectStartDateSpan.textContent = `Starts ${date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })}`;
+    projectAttributes.appendChild(projectStartDateSpan);
+  }
+
+  if (project.dueDate) {
+    const projectDueDateSpan = document.createElement("span");
+    projectDueDateSpan.className = "projectDueDate";
+    const date = new Date(`${project.dueDate}T00:00:00`);
+    projectDueDateSpan.textContent = `Due ${date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })}`;
+    projectAttributes.appendChild(projectDueDateSpan);
+  }
+
+  const numOfTasksWithProject = document.createElement("span");
+  numOfTasksWithProject.className = "numOfTasksWithProject";
+  const tasksWithProject = tasks.filter((t) => t.projectId === projectId);
+  numOfTasksWithProject.textContent = `${tasksWithProject.length} task${
+    tasksWithProject.length !== 1 ? "s" : ""
+  }`;
+
+  const numOfNotesWithProject = document.createElement("span");
+  numOfNotesWithProject.className = "numOfNotesWithProject";
+  const notesWithProject = allNotes.filter((n) => n.projectId === projectId);
+  numOfNotesWithProject.textContent = `${notesWithProject.length} note${
+    notesWithProject.length !== 1 ? "s" : ""
+  }`;
+
+  projectAttributes.append(numOfTasksWithProject, numOfNotesWithProject);
+
+  projectOptionsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    disableScrolling();
+
+    const rect = projectOptionsBtn.getBoundingClientRect();
+
+    projectOptions.style.position = "fixed";
+    projectOptions.style.top = `${rect.bottom}px`;
+    projectOptions.style.left = `${rect.left}px`;
+
+    projectOptions.classList.toggle("show");
+  });
+
+  document.body.appendChild(projectOptions);
+
+  projectOptions.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  mainProject.appendChild(projectOptionsBtnDiv);
+  listProject.appendChild(mainProject);
+
+  editOption.addEventListener("click", () => {
+    openEditProjectUI(projectId);
+    projectOptions.classList.remove("show");
+    enableScrolling();
+  });
+
+  deleteOption.addEventListener("click", () => {
+    enableScrolling();
+    const projectIndex = projects.findIndex((p) => String(p.id) === String(projectId));
+    if (projectIndex !== -1) projects.splice(projectIndex, 1);
+    saveProjects();
+
+    showNoProjectsYet();
+    renderProjects();
+    addActivity(`Deleted project: ${project.name}`, "delete");
+    projectOptions.remove();
+    listProject.remove();
+    projectOptions.classList.remove("show");
+  });
+
+  projectOptionsBtnDiv.appendChild(projectOptionsBtn);
+  projectHeader.append(projectTitle, projectOptionsBtnDiv);
+  mainProject.appendChild(projectHeader);
+  mainProject.appendChild(projectDescription);
+  mainProject.appendChild(projectAttributes);
+  listProject.appendChild(mainProject);
+
+  if (projectsList) projectsList.appendChild(listProject);
+  return listProject;
 }
+
+function renderProjects() {
+  if (!projectsList) return;
+  projectsList.innerHTML = "";
+  projects.forEach(createProjectElement);
+  showNoProjectsYet();
+}
+
+async function addProject() {
+  const name = projectNameInput?.value.trim();
+
+  if (!name) {
+    projectNameInput.setCustomValidity("Project name is required.");
+    projectNameInput.focus();
+    projectNameInput.reportValidity();
+    return;
+  }
+  projectNameInput.setCustomValidity("");
+
+  const now = Date.now();
+  const project: Project = {
+    id: crypto.randomUUID(),
+    name,
+    description: projectDescriptionInput?.value.trim() || "",
+    priority: projectPrioritySelector?.value as Priority,
+    status: projectStatusSelector?.value as ProjectStatus,
+    startDate: projectStartDateInput?.value || null,
+    dueDate: projectDueDateInput?.value || null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  projects.push(project);
+  await saveProjects();
+  createProjectElement(project);
+  showNoProjectsYet();
+  addActivity(`Added a project: ${project.name}`, "project");
+
+  if (projectCreationDiv) projectCreationDiv.style.display = "none";
+  if (projectNameInput) projectNameInput.value = "";
+  if (projectDescriptionInput) projectDescriptionInput.value = "";
+  if (projectPrioritySelector) projectPrioritySelector.value = "None";
+  if (projectStatusSelector) projectStatusSelector.value = "Not Started";
+  if (projectStartDateInput) projectStartDateInput.value = "";
+  if (projectDueDateInput) projectDueDateInput.value = "";
+}
+
+addProjectBtn?.addEventListener("click", () => {
+  if (!projectCreationDiv || !projectNameInput || !projectDescriptionInput) return;
+  projectCreationDiv.style.display = "flex";
+  projectNameInput.value = "";
+  projectDescriptionInput.value = "";
+  projectPrioritySelector.value = "None";
+  projectStatusSelector.value = "Not Started";
+  projectStartDateInput.value = "";
+  projectDueDateInput.value = "";
+});
+
+cancelProjectCreationBtn?.addEventListener("click", () => {
+  if (projectCreationDiv) projectCreationDiv.style.display = "none";
+  if (projectNameInput) projectNameInput.value = "";
+  if (projectDescriptionInput) projectDescriptionInput.value = "";
+  if (projectPrioritySelector) projectPrioritySelector.value = "None";
+  if (projectStatusSelector) projectStatusSelector.value = "Not Started";
+  if (projectStartDateInput) projectStartDateInput.value = "";
+  if (projectDueDateInput) projectDueDateInput.value = "";
+});
+
+addProjectBtn2?.addEventListener("click", addProject);
 
 type AgentAction =
   | {
