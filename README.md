@@ -50,7 +50,7 @@ To master full-stack development, native browser APIs, and client-side database 
 - [ ] Security - Speaking of vaults, I want to add a security layer to Dewen (Master Password, Vaults, Encryption, and more)
 - [ ] Self-Hosted Version - Gives users the ability to self-host Dewen on a separate device
 - [X] Data Portability - Lets users export and import their data
-- [ ] Projects - Gives users the ability to organize and group tasks and notes into a project
+- [X] Projects - Gives users the ability to organize and group tasks and notes into a project
 - [ ] Congressional App Challenge - Crush the 2026 CAC with this being my submission for PA-15
 - [ ] Mobile App - Build a mobile version of Dewen for iOS and the Apple Swift Student Challenge
 ---
