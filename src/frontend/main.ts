@@ -2373,6 +2373,19 @@ async function createTaskElement(task: Task): Promise<HTMLLIElement | null> {
     updateTasksOverdueCount();
     updateTasksDueTodayCount();
     updateBlockedTasksCount();
+    if (t.projectId) {
+      const projectTasks = tasks.filter(
+        (projectTask) => projectTask.projectId === t.projectId,
+      );
+      const completion = calculateCompletionPercentage(projectTasks);
+      document
+        .querySelectorAll<HTMLElement>(".completionPercentage")
+        .forEach((element) => {
+          if (element.dataset.projectId === t.projectId) {
+            element.textContent = `${completion}% completed`;
+          }
+        });
+    }
   });
 
   taskTextAndCheckbox.appendChild(taskTextSpan);
@@ -5420,6 +5433,7 @@ function saveEditedTask() {
       .map((tag) => tag.trim())
       .filter(Boolean);
   }
+  if (taskProjectSelector) task.projectId = taskProjectSelector.value || null;
 
   saveTasks();
   renderTasks(currentTaskSort);
@@ -6739,6 +6753,12 @@ function updateNotesWithProjectCount(projectId: string) {
   });
 }
 
+function calculateCompletionPercentage(tasks: Task[]): number {
+  if (tasks.length === 0) return 0;
+  const completedTasks = tasks.filter((t) => t.completed);
+  return Math.round((completedTasks.length / tasks.length) * 100);
+}
+
 function createProjectElement(project: Project): HTMLLIElement {
   if (noProjectsYetAlert) noProjectsYetAlert.style.display = "none";
 
@@ -6867,6 +6887,13 @@ function createProjectElement(project: Project): HTMLLIElement {
   }`;
 
   projectAttributes.append(numOfTasksWithProject, numOfNotesWithProject);
+
+  const completionPercentage = document.createElement("span");
+  completionPercentage.className = "completionPercentage";
+  completionPercentage.dataset.projectId = projectId;
+  const completion = calculateCompletionPercentage(tasksWithProject);
+  completionPercentage.textContent = `${completion}% completed`;
+  projectAttributes.appendChild(completionPercentage);
 
   projectOptionsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
