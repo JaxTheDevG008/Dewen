@@ -1957,6 +1957,7 @@ const taskRecurrenceSelector = getElement<HTMLSelectElement>(
   ".taskRecurrenceSelector",
 );
 const taskTagsInput = getElement<HTMLInputElement>(".taskTagsInput");
+const taskProjectSelector = getElement<HTMLSelectElement>(".taskProjectSelector");
 const blockedByDiv = getElement<HTMLDivElement>(".blockedByDiv");
 const blockedByInput = getElement<HTMLInputElement>(".blockedByInput");
 /** const blockedByList = getElement<HTMLUListElement>(".blockedByList");
@@ -2187,6 +2188,8 @@ async function createTaskElement(task: Task): Promise<HTMLLIElement | null> {
 
   const taskTags = task.tags;
 
+  const taskProjectId = task.projectId;
+
   const taskOptionsBtnDiv = document.createElement("div");
   taskOptionsBtnDiv.className = "taskOptionsBtnDiv";
 
@@ -2330,6 +2333,15 @@ async function createTaskElement(task: Task): Promise<HTMLLIElement | null> {
     taskTagsSpan.appendChild(tagElement);
   }
 
+  const taskProjectSpan = document.createElement("span");
+  taskProjectSpan.className = "taskProjectSpan";
+  if (taskProjectId) {
+    const project = projects.find((p) => p.id === taskProjectId);
+    if (project) taskProjectSpan.textContent = `Project: ${project.name}`;
+  }
+  const maxProjectNameLength = 20;
+  if (taskProjectSpan.textContent && taskProjectSpan.textContent.length > maxProjectNameLength) taskProjectSpan.textContent = taskProjectSpan.textContent.slice(0, maxProjectNameLength) + "...";
+
   const urgency = getTaskUrgency(task);
   applyUrgencyStyle(mainTask, urgency);
 
@@ -2376,6 +2388,7 @@ async function createTaskElement(task: Task): Promise<HTMLLIElement | null> {
   if (recurrenceText) taskAttributes.appendChild(taskRecurrenceSpan);
 
   if (taskTags.length > 0) taskAttributes.appendChild(taskTagsSpan);
+  if (taskProjectId) taskAttributes.appendChild(taskProjectSpan);
 
   taskContents.appendChild(taskAttributes);
   mainTask.appendChild(taskContents);
@@ -2794,7 +2807,7 @@ function renderKanban() {
     if (!taskContainer) return;
 
     taskContainer.replaceChildren();
-    const columnTasks = tasks.filter((task) => (task.completed ? "Done" : normalizeTaskStatus(task.status)) === status);
+    const columnTasks = tasks.filter((task) => (task.completed ? "Done" : normalizeStatus(task.status)) === status);
 
     columnTasks.forEach((task) => {
       const taskCard = document.createElement("div");
@@ -2954,7 +2967,7 @@ function createNoteElement(note: Note) {
 }
 
 /* normalizes priority so that it can be used for sorting */
-function normalizeTaskPriority(priority: string | null) {
+function normalizePriority(priority: string | null) {
   const normalized = String(priority || "").toLowerCase();
   if (normalized === "high") return "High";
   if (normalized === "medium") return "Medium";
@@ -3018,8 +3031,8 @@ function renderWhatToFocusOn(limit = 3) {
   const sortedFocusTasks = [...tasks]
     .filter((t) => !t.completed)
     .sort((a, b) => {
-      const priorityA = priorityWeight[normalizeTaskPriority(a.priority)] ?? 0;
-      const priorityB = priorityWeight[normalizeTaskPriority(b.priority)] ?? 0;
+      const priorityA = priorityWeight[normalizePriority(a.priority)] ?? 0;
+      const priorityB = priorityWeight[normalizePriority(b.priority)] ?? 0;
       if (priorityB !== priorityA) return priorityB - priorityA;
       return getDueTime(a) - getDueTime(b);
     })
@@ -3034,7 +3047,7 @@ function renderWhatToFocusOn(limit = 3) {
   sortedFocusTasks.forEach((task) => {
     const focusTaskItem = document.createElement("li");
 
-    const priority = normalizeTaskPriority(task.priority);
+    const priority = normalizePriority(task.priority);
 
     const priorityMarker = document.createElement("img");
     priorityMarker.className = "priorityMarker";
@@ -3328,12 +3341,13 @@ function createTask(taskData: Partial<Task>) {
   const task = {
     id: taskData.id || crypto.randomUUID(),
     title,
-    priority: normalizeTaskPriority(taskData.priority || "None"),
+    priority: normalizePriority(taskData.priority || "None"),
     dueDate,
     dueTime,
-    status: normalizeTaskStatus(taskData.status || "To Do"),
+    status: normalizeStatus(taskData.status || "To Do"),
     completed: Boolean(taskData.completed),
     tags: taskData.tags || [],
+    projectId: taskData.projectId || null,
     createdAt: taskData.createdAt || Date.now(),
     recurrence,
     lastCompleted: taskData.lastCompleted || null,
@@ -3372,6 +3386,7 @@ async function addTask() {
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean),
+    projectId: taskProjectSelector?.value || null,
     blockedBy: taskStatusSelector?.value === "Blocked" ? blockedByInput?.value || null : null
   });
   if (!task) return;
@@ -3393,6 +3408,7 @@ async function addTask() {
   if (taskStatusSelector) taskStatusSelector.value = "To Do";
   if (taskRecurrenceSelector) taskRecurrenceSelector.value = "none";
   if (taskTagsInput) taskTagsInput.value = "";
+  if (taskProjectSelector) taskProjectSelector.selectedIndex = 0;
   if (blockedByInput) blockedByInput.value = "disabled";
 
   await saveTasks();
@@ -3441,6 +3457,7 @@ async function saveTasks() {
   renderUpcomingTasks();
   renderStaleTasks();
   refreshTaskDropdown();
+  updateTasksWithProjectCount(projects[0]?.id);
 }
 
 async function saveNotes() {
@@ -3451,6 +3468,7 @@ async function saveNotes() {
   } catch (error) {
     console.error("Error saving notes to IndexedDB.", error);
   }
+  updateNotesWithProjectCount(projects[0]?.id);
 }
 
 async function saveProjects() {
@@ -3461,6 +3479,7 @@ async function saveProjects() {
   } catch (error) {
     console.error("Error saving projects to IndexedDB.", error);
   }
+  refreshTaskProjectDropdown();
 }
 
 async function saveActivityLog() {
@@ -3644,7 +3663,7 @@ function openEditProjectUI(projectId: string | null) {
   if (projectPrioritySelector) projectPrioritySelector.value = "None";
   if (projectStartDateInput) projectStartDateInput.value = "";
   if (projectDueDateInput) projectDueDateInput.value = "";
-  if (projectStatusSelector) projectStatusSelector.value = "To Do";
+  if (projectStatusSelector) projectStatusSelector.value = "Not Started";
 
   const project = projects.find((p) => String(p.id) === editingProjectId);
 
@@ -3663,10 +3682,7 @@ function openEditProjectUI(projectId: string | null) {
   projectCreationDiv.style.left = "50%";
   projectCreationDiv.style.transform = "translate(-50%, -50%)";
 
-  if (addProjectBtn) {
-    addProjectBtn.textContent = "Save Project";
-    addProjectBtn.style.padding = "0px 8px";
-  }
+  if (addProjectBtn2) addProjectBtn2.textContent = "Add Project";
 
   showOverlay();
 
@@ -3675,9 +3691,40 @@ function openEditProjectUI(projectId: string | null) {
     if (projectDescriptionInput) projectDescriptionInput.value = project.description;
     if (projectPrioritySelector)
       projectPrioritySelector.value = project.priority || "None";
+    if (projectStatusSelector) projectStatusSelector.value = project.status || "Not Started";
     if (projectStartDateInput) projectStartDateInput.value = project.startDate || "";
     if (projectDueDateInput) projectDueDateInput.value = project.dueDate || "";
   }
+}
+
+function saveEditedProject() {
+  const project = projects.find((p) => String(p.id) === String(editingProjectId));
+  if (!project) return;
+
+  if (projectNameInput) project.name = projectNameInput.value.trim();
+  if (projectDescriptionInput) project.description = projectDescriptionInput.value.trim();
+  if (projectPrioritySelector) project.priority = normalizePriority(projectPrioritySelector.value);
+  if (projectStatusSelector) project.status = normalizeStatus(projectStatusSelector.value) as ProjectStatus;
+  if (projectStartDateInput) project.startDate = projectStartDateInput.value || null;
+  if (projectDueDateInput) project.dueDate = projectDueDateInput.value || null;
+
+  saveProjects();
+  renderProjects();
+  editingProjectId = null;
+  isEditing = false;
+  if (projectCreationDiv) {
+    projectCreationDiv.style.display = "none";
+    projectCreationDiv.style.position = "relative";
+    projectCreationDiv.style.top = "0px";
+    projectCreationDiv.style.left = "0px";
+    projectCreationDiv.style.transform = "none";
+    projectCreationDiv.style.order = "0";
+    projectCreationDiv.style.zIndex = "0";
+  }
+
+  hideOverlay();
+  if (toDoList && projectCreationDiv && toDoListHeader)
+    toDoList.insertBefore(projectCreationDiv, toDoListHeader.nextSibling);
 }
 
 function updateHighlightedResult(searchResults: NodeListOf<HTMLElement>) {
@@ -4010,7 +4057,7 @@ async function executeCommand(input: string) {
           task.title.toLowerCase().includes(taskTitle.toLowerCase()),
         );
         if (matchingTask && newPriority) {
-          matchingTask.priority = normalizeTaskPriority(newPriority);
+          matchingTask.priority = normalizePriority(newPriority);
           saveTasks();
           renderTasks(currentTaskSort);
           renderCalendarEvents();
@@ -5161,6 +5208,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateBlockedTasksCount();
   loadTimerState();
   loadActivities();
+  refreshTaskProjectDropdown();
 
   allNotes.forEach((note) => {
     createNoteElement(note);
@@ -5363,7 +5411,7 @@ function saveEditedTask() {
   if (taskDateInput) task.dueDate = taskDateInput.value || null;
   if (taskTimeInput) task.dueTime = taskTimeInput.value || null;
   if (taskStatusSelector)
-    task.status = normalizeTaskStatus(taskStatusSelector.value);
+    task.status = normalizeStatus(taskStatusSelector.value);
   if (blockedByInput) task.blockedBy = task.status === "Blocked" ? blockedByInput.value || null : null;
   if (taskRecurrenceSelector) task.recurrence = task.dueDate ? taskRecurrenceSelector.value : "none";
   if (taskTagsInput) {
@@ -5767,13 +5815,15 @@ if (noTasksYetAlert && noNotesYetAlert) {
   noNotesYetAlert.style.display = "inline";
 }
 
-function normalizeTaskStatus(status: string | null): string {
+function normalizeStatus(status: string | null): string {
   if (!status) return "To Do";
   const normalized = status.toLowerCase().replace(/\s/g, "-");
 
   if (normalized === "todo") return "To Do";
+  if (normalized === "not-started") return "Not Started";
   if (normalized === "in-progress") return "In Progress";
   if (normalized === "blocked") return "Blocked";
+  if (normalized === "archived") return "Archived";
   if (normalized === "done") return "Done";
 
   return status;
@@ -6166,6 +6216,18 @@ function refreshTaskDropdown() {
       option.textContent = task.title;
       if (taskSelectionDropdown) taskSelectionDropdown.appendChild(option);
     }
+  });
+}
+
+function refreshTaskProjectDropdown() {
+  if (taskProjectSelector)
+    taskProjectSelector.innerHTML = `<option value="" disabled selected>Choose a project...</option>`;
+
+  projects.forEach((project) => {
+    const option = document.createElement("option");
+    option.value = project.id;
+    option.textContent = project.name;
+    if (taskProjectSelector) taskProjectSelector.appendChild(option);
   });
 }
 
@@ -6657,6 +6719,26 @@ expandMiniAnalyticsBtn?.addEventListener("click", () => {
   expandMiniAnalyticsIcon.style.rotate = isExpanded ? "-90deg" : "90deg";
 });
 
+function updateTasksWithProjectCount(projectId: string) {
+  const tasksWithProject = tasks.filter((t) => t.projectId === projectId);
+  document.querySelectorAll<HTMLElement>(".numOfTasksWithProject").forEach((el) => {
+    if (el.dataset.projectId !== projectId) return;
+    el.textContent = `${tasksWithProject.length} task${
+      tasksWithProject.length !== 1 ? "s" : ""
+    }`;
+  });
+}
+
+function updateNotesWithProjectCount(projectId: string) {
+  const notesWithProject = allNotes.filter((n) => n.projectId === projectId);
+  document.querySelectorAll<HTMLElement>(".numOfNotesWithProject").forEach((el) => {
+    if (el.dataset.projectId !== projectId) return;
+    el.textContent = `${notesWithProject.length} note${
+      notesWithProject.length !== 1 ? "s" : ""
+    }`;
+  });
+}
+
 function createProjectElement(project: Project): HTMLLIElement {
   if (noProjectsYetAlert) noProjectsYetAlert.style.display = "none";
 
@@ -6770,6 +6852,7 @@ function createProjectElement(project: Project): HTMLLIElement {
 
   const numOfTasksWithProject = document.createElement("span");
   numOfTasksWithProject.className = "numOfTasksWithProject";
+  numOfTasksWithProject.dataset.projectId = projectId;
   const tasksWithProject = tasks.filter((t) => t.projectId === projectId);
   numOfTasksWithProject.textContent = `${tasksWithProject.length} task${
     tasksWithProject.length !== 1 ? "s" : ""
@@ -6777,6 +6860,7 @@ function createProjectElement(project: Project): HTMLLIElement {
 
   const numOfNotesWithProject = document.createElement("span");
   numOfNotesWithProject.className = "numOfNotesWithProject";
+  numOfNotesWithProject.dataset.projectId = projectId;
   const notesWithProject = allNotes.filter((n) => n.projectId === projectId);
   numOfNotesWithProject.textContent = `${notesWithProject.length} note${
     notesWithProject.length !== 1 ? "s" : ""
@@ -6810,6 +6894,7 @@ function createProjectElement(project: Project): HTMLLIElement {
     openEditProjectUI(projectId);
     projectOptions.classList.remove("show");
     enableScrolling();
+    refreshTaskProjectDropdown();
   });
 
   deleteOption.addEventListener("click", () => {
@@ -6820,6 +6905,7 @@ function createProjectElement(project: Project): HTMLLIElement {
 
     showNoProjectsYet();
     renderProjects();
+    refreshTaskProjectDropdown();
     addActivity(`Deleted project: ${project.name}`, "delete");
     projectOptions.remove();
     listProject.remove();
@@ -6872,6 +6958,7 @@ async function addProject() {
   await saveProjects();
   createProjectElement(project);
   showNoProjectsYet();
+  refreshTaskProjectDropdown();
   addActivity(`Added a project: ${project.name}`, "project");
 
   if (projectCreationDiv) projectCreationDiv.style.display = "none";
@@ -6885,6 +6972,9 @@ async function addProject() {
 
 addProjectBtn?.addEventListener("click", () => {
   if (!projectCreationDiv || !projectNameInput || !projectDescriptionInput) return;
+  isEditing = false;
+  editingProjectId = null;
+  if (addProjectBtn2) addProjectBtn2.textContent = "Add Project";
   projectCreationDiv.style.display = "flex";
   projectNameInput.value = "";
   projectDescriptionInput.value = "";
@@ -6892,6 +6982,7 @@ addProjectBtn?.addEventListener("click", () => {
   projectStatusSelector.value = "Not Started";
   projectStartDateInput.value = "";
   projectDueDateInput.value = "";
+  addProject();
 });
 
 cancelProjectCreationBtn?.addEventListener("click", () => {
@@ -6902,9 +6993,16 @@ cancelProjectCreationBtn?.addEventListener("click", () => {
   if (projectStatusSelector) projectStatusSelector.value = "Not Started";
   if (projectStartDateInput) projectStartDateInput.value = "";
   if (projectDueDateInput) projectDueDateInput.value = "";
+  editingProjectId = null;
+  isEditing = false;
+  if (addProjectBtn2) addProjectBtn2.textContent = "Add Project";
+  hideOverlay();
 });
 
-addProjectBtn2?.addEventListener("click", addProject);
+addProjectBtn2?.addEventListener("click", () => {
+  if (isEditing) saveEditedProject();
+  else addProject();
+});
 
 type AgentAction =
   | {
