@@ -70,7 +70,7 @@ footer a:hover {
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 25px;
+  gap: 10px;
   padding: 15px 20px;
   background: rgb(0, 149, 255);
   color: white;
@@ -88,6 +88,34 @@ footer a:hover {
   transform: translateY(-2px);
 }
 
+.githubBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  background:#2d2d2d;
+  color: white;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 5px 14px #435c4b20;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.githubBtn:hover {
+  background: #1a1a1a;
+  transform: translateY(-2px);
+}
+
+.buttonIcon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
 .hero {
   max-width: 1240px;
   margin: auto;
@@ -99,11 +127,18 @@ footer a:hover {
   text-align: center;
 }
 
+@media (max-width: 760px) {
+  .hero {
+    flex-direction: column;
+    padding: 80px 24px;
+    gap: 40px;
+  }
+}
+
 .heroContent {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
   margin-right: 60px;
 }
 
@@ -117,6 +152,12 @@ footer a:hover {
   font-weight: 500;
   line-height: 1.2;
   margin-bottom: 24px;
+}
+
+.heroDescription {
+  font-size: 1.25em;
+  color: var(--muted);
+  max-width: 60em;
 }
 
 .heroVideo {
@@ -144,6 +185,12 @@ footer a:hover {
   color: white;
 }
 
+@media (max-width: 760px) {
+  .howDewenWorks {
+    padding: 80px 24px;
+  }
+}
+
 .howTitle {
   font-size: 3em;
   font-weight: 500;
@@ -152,7 +199,17 @@ footer a:hover {
 
 .howCards {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 24px;
+}
+
+@media (max-width: 760px) {
+  .howCards {
+    flex-direction: column;
+    gap: 40px;
+  }
 }
 
 .howCard {
@@ -179,6 +236,76 @@ footer a:hover {
   font-size: 1.25em;
   color: var(--muted);
   text-align: center;
+}
+
+.builtForPrivacy {
+  margin: auto;
+  padding: 80px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.builtForPrivacyHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+
+.privacyIcon {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  opacity: 0.7;
+  filter: brightness(0)
+}
+
+.privacyTitle {
+  font-size: 3em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.privacyDescription {
+  font-size: 1.25em;
+  color: var(--muted);
+  max-width: 60em;
+  text-align: center;
+}
+
+.getStarted {
+  margin: auto;
+  padding: 80px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.getStartedTitle {
+  font-size: 3em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.getStartedDescription {
+  font-size: 1.25em;
+  color: var(--muted);
+  max-width: 60em;
+  text-align: center;
+}
+
+.openAppBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  background: rgb(0, 149, 255);
+  color: white;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 5px 14px #435c4b20;
 }
 
 footer {
